@@ -9,15 +9,16 @@ requirements live in [spec.md](spec.md).
 
 ## The shape of the system
 
-There is no daemon, no database and no server. `wiki` is a short-lived process
-that opens a directory, validates something, writes some files, prints one line
-of output and exits.
+Most commands open a vault, perform one operation and exit. Two optional
+commands stay running. `wiki mcp` serves agents and `wiki serve` shows the
+owner a read-only dashboard. Neither is required to use the CLI.
 
 ```mermaid
 flowchart LR
     H["Human<br/><i>curates, approves</i>"]
     A["LLM agent<br/><i>reads, authors prose</i>"]
     O["Obsidian<br/><i>read-only viewer</i>"]
+    D["wiki serve<br/><i>local dashboard</i>"]
     C(["<b>wiki</b> CLI<br/>the only writer"])
     V[("Vault<br/>markdown + YAML")]
 
@@ -27,6 +28,8 @@ flowchart LR
     V -->|"reads (unrestricted)"| A
     V -->|"reads"| O
     H --> O
+    H --> D
+    V -->|"read boundary per request"| D
 ```
 
 Two rules follow from that picture and explain most of the design:
@@ -40,6 +43,27 @@ Two rules follow from that picture and explain most of the design:
    path from the user. Every target is derived internally from a page's type
    and slug, a source's ID, or a fixed well-known path. There is no input that
    could name a protected file.
+
+## Status dashboard
+
+`serve` is a host command. It resolves one absolute vault root at startup
+and binds Kestrel to IPv4 loopback. The HTML, CSS and JavaScript are embedded
+resources. Only fixed resource names are served. The browser requests
+`GET /api/status` on load, on manual refresh and every 30 seconds while
+visible. It requests `GET /api/sources/{id}` for a selected source and
+`GET /api/reviews` for review details. The latter computes diffs on demand.
+The [HTTP error catalogue](dashboard-http-errors.md) covers failed requests.
+
+Each data request enters `VaultBoundary.Read` once. CLI recovery can undo
+an interrupted write before the shared lock and read guard. The query
+materializes the result under that lock, then releases it before sending the
+response. Separate requests can observe different revisions. No writer,
+lint pass, agent or periodic server job runs on behalf of the dashboard.
+
+`DashboardQuery` joins the source inventory with the full ledger by ID.
+Unqualified `ingest status` alone omits completed work. Related findings
+use the issue kind's page ID or slug semantics. The dashboard never infers
+an agent failure from age, an open issue or the absence of an entry.
 
 ## Vault layout
 
@@ -225,8 +249,6 @@ for .NET-toolchain users, not recommended as the default install.
 
 ## What is deliberately not here
 
-No MCP server (the agent shells out). No embedded database, vector index or
-full-text engine — routing through `index.md` plus `wiki search` is the
-retrieval story. No git integration, no transactional rollback, no sync, no
-multi-user concurrency, no web UI, no telemetry. See spec §2 and §17 for the
-full non-goals list and the v2 candidates.
+There is no embedded database, vector index or full-text engine. Retrieval
+uses `index.md` and `wiki search`. Git integration, sync, a browser editor
+and telemetry remain outside the scope of the CLI.

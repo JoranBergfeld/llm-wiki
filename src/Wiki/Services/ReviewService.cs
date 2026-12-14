@@ -52,7 +52,7 @@ public sealed class ReviewService
 
     // Every pending-review page in the vault, in PageStore's deterministic
     // (sorted) enumeration order. Read-only - no idmap/index/log write.
-    public IReadOnlyList<PendingView> List(Vault v)
+    public IReadOnlyList<PendingView> List(Vault v, bool includeDiffs = true)
     {
         var result = new List<PendingView>();
         foreach (var (slug, front, body) in PageStore.EnumerateWithBody(v))
@@ -60,16 +60,24 @@ public sealed class ReviewService
             if (front.Status != PageStatus.PendingReview)
                 continue;
 
-            var snapshot = ReviewShadow.Load(v, front.Id);
-            var isUpdate = snapshot is not null;
-            var diff = isUpdate ? LineDiff(snapshot!.Body, body) : null;
+            var snapshot = includeDiffs ? ReviewShadow.Load(v, front.Id) : null;
+            var isUpdate = includeDiffs ? snapshot is not null : ReviewShadow.Exists(v, front.Id);
+            var diff = snapshot is null ? null : LineDiff(snapshot.Body, body);
 
             result.Add(new PendingView(front.Id, slug, front.Title, PageTypeX.ToWire(front.Type), isUpdate, diff));
         }
 
         // At most one persona changeset is open (issue #32); it reviews here
         // with the pages, all-or-nothing.
-        if (PersonaService.Pending(v) is { } persona)
+        if (!includeDiffs)
+        {
+            var store = new PersonaChangesets();
+            store.Load(v);
+            if (store.Open() is { } open)
+                result.Add(new PendingView(open.Id, PersonaDoc.FileName, open.Reason, "persona",
+                    File.Exists(v.PersonaPath), null, "persona"));
+        }
+        else if (PersonaService.Pending(v) is { } persona)
             result.Add(new PendingView(persona.Changeset.Id, PersonaDoc.FileName, persona.Changeset.Reason, "persona",
                 persona.PersonaExists, persona.Diff, "persona", persona.Changeset));
         return result.ToArray();

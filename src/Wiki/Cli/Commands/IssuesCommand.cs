@@ -171,7 +171,7 @@ public static class IssuesCommand
         return raw;
     }
 
-    private static IssueData ToData(Issue e) => new()
+    internal static IssueData ToData(Issue e) => new()
     {
         Id = e.Id,
         Kind = IssueKindX.ToWire(e.Kind),

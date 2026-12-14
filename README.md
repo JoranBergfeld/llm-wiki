@@ -405,11 +405,37 @@ That file is also the system's only learning surface. The agent can propose
 amendments to it (`wiki schema propose --section "<heading>" --body-file <path>`) citing
 recurring lint issues; you approve or reject. The agent never edits it directly.
 
+## Check vault status
+
+Run this from the vault directory, or give the vault path explicitly.
+
+```sh
+wiki serve --vault /path/to/vault
+```
+
+Open the printed local URL. Select a stage to see its active sources, then a
+source to see the next requirement, citing pages and related open issues.
+The Sources view also lists retractions. Issues includes resolved findings.
+Reviews shows pending pages, persona changes and category or schema proposals.
+
+The dashboard refreshes every 30 seconds while visible. **Refresh** requests a
+fresh snapshot immediately. If a read fails, the last successful data stays
+visible with a warning. A source at **Registered** may simply be waiting for
+an agent. The ledger records progress and expected artifacts. It cannot tell
+whether an agent is currently working or why it stopped. **Linted** means the
+ingest reached its final stage. Check Issues separately for outstanding findings.
+
+The server uses an available port on `127.0.0.1`. Use `--port 8080` for a fixed
+port or `--json` to read the URL from `data.url`. Press Ctrl+C to stop it.
+The UI is read-only and requires no separate installation. Local processes
+can read the dashboard, including proposal text and diffs, without signing in.
+
 ## Commands
 
 | Group | Commands |
 |---|---|
 | Vault | `init` · `reindex` |
+| Dashboard | `serve [--port <port>]` |
 | Categories | `category add\|list\|propose\|proposals\|approve\|reject\|withdraw` |
 | Sources | `source add\|scan\|list\|show\|impact\|retract` |
 | Ingest | `ingest status\|advance\|resume` |
