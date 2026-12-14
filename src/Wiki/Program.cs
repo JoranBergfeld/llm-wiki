@@ -256,6 +256,7 @@ public static class App
         root.Add(LinksCommand.Build(vaultOption, jsonOption, stdout, stdin));
         root.Add(PersonaCommand.Build(vaultOption, jsonOption, stdout, stdin));
         root.Add(McpCommand.Build(vaultOption, jsonOption, stdout, stdin, stdio));
+        root.Add(ServeCommand.Build(vaultOption, jsonOption, stdout, stdin));
 
         return (root, jsonOption);
     }

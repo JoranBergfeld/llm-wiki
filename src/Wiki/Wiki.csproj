@@ -80,6 +80,9 @@
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.3.0" />
     <PackageReference Include="System.CommandLine" Version="2.0.0" />
+    <!-- Keep the HTTP serializers on the serviced patch above the version
+         pulled in by Microsoft.Extensions.AI.Abstractions. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <PackageReference Include="Spectre.Console" Version="0.49.1" />
   </ItemGroup>
 
@@ -111,6 +114,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Templates/*.txt" />
+    <EmbeddedResource Include="Dashboard/Assets/*" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />

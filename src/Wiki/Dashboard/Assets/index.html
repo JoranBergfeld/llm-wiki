@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wiki status</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 32 32"><path d="M3 5q7-1 13 3 6-4 13-3v18q-7-1-13 3-6-4-13-3zM16 8v18M8 11l3 1m10 0 3-1M8 16l3 1m10 0 3-1"/></symbol>
+    <symbol id="rotate" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M4 9a8.5 8.5 0 0 1 16 2M4 13a8.5 8.5 0 0 0 16 2"/></symbol>
+    <symbol id="registered" viewBox="0 0 24 24"><path d="m3 13 3-8h12l3 8v6H3zM3 13h5l2 3h4l2-3h5"/></symbol>
+    <symbol id="summarized" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 9h4M9 13h6M9 17h4"/></symbol>
+    <symbol id="integrated" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10.5 7-4m-7 7 7 4"/></symbol>
+    <symbol id="linted" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></symbol>
+    <symbol id="review" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM9 14l2 2 4-5"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <a class="brand" href="#overview"><svg aria-hidden="true"><use href="#book"/></svg>llm-wiki</a>
+    <nav aria-label="Vault">
+      <a href="#overview">Overview</a><a href="#sources">Sources</a>
+      <a href="#issues">Issues</a><a href="#reviews">Reviews</a>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <h1 id="title">Wiki status</h1>
+      <div class="tools"><span id="updated" role="status">Loading…</span>
+        <button id="refresh"><svg aria-hidden="true"><use href="#rotate"/></svg>Refresh</button>
+      </div>
+    </div>
+    <div id="warning" role="alert" hidden></div>
+    <div id="content"></div>
+  </main>
+  <dialog aria-labelledby="detail-title">
+    <form method="dialog"><button aria-label="Close details" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+    <div id="detail"></div>
+  </dialog>
+</body>
+</html>

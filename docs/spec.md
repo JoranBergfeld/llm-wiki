@@ -1085,3 +1085,24 @@ Corrections from the review of the MCP, persona and audit work (issues
   or `outcome=rollback-pending` (the undo itself failed; the journal stays and
   the next writer rolls back and logs its `recover` line, exactly as after a
   crash). `ValidationException`/`StateConflictException` still get no line.
+
+## Appendix W — Local status dashboard (2026-12-14)
+
+- **BD. Optional read-only status UI.** Section 2 excluded any web UI.
+  Checking progress required joining several CLI results by ID, so the
+  binary now includes a local view of those reads. `wiki serve [--port N]`
+  resolves one vault and prints the URL after binding to `127.0.0.1`.
+  The default port 0 lets the OS choose. With `--json` the URL is in
+  `data.url`. Ports outside 0–65535 fail with `invalid-port`.
+- Overview counts each active source in its current ingest stage or Unknown
+  when its ledger entry is absent. Sources includes retractions and shows
+  the resume plan, available timestamps, current citations, historical
+  touches and related findings. Issues shows open and resolved records.
+  Reviews combines pending pages and persona changes with open category
+  and schema proposals. No stage indicates agent liveness or failure.
+- The host takes no lifetime vault lock. Each GET for data uses the
+  CLI read boundary including interrupted-write recovery. The browser
+  refreshes every 30 seconds while visible and marks previous results
+  stale after a failed refresh. No UI operation mutates content, invokes
+  checks or decides reviews. HTTP errors follow the
+  [dashboard error catalogue](dashboard-http-errors.md).

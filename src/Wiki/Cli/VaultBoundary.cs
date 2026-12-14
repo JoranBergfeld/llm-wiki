@@ -23,7 +23,8 @@ public delegate int BoundaryStep(CommandInvocation invocation, Func<int> next);
 
 // The mutation boundary and the read boundary (issue #42). Every command runs
 // inside exactly one of them, chosen by its CommandCatalog classification;
-// CommandBinding.Bind is the only caller, so no command can bypass it.
+// CLI handlers enter via CommandBinding.Bind. The status host uses Read
+// for each request so it never holds a vault lock between requests.
 //
 // The cross-cutting concerns plug in as steps here, in one place, instead of
 // command by command. Order of MutationSteps, outermost first:
@@ -60,6 +61,20 @@ public static class VaultBoundary
     // Host commands (`wiki mcp`) run inside no boundary: see CommandKind.Host.
     // Never add a step here; the steps it hosts each take their own.
     private static readonly BoundaryStep[] HostSteps = [];
+
+    internal static T Read<T>(Core.Vault vault, ParseResult options, Func<T> query)
+    {
+        var invocation = new CommandInvocation
+        {
+            Name = "serve",
+            Kind = CommandKind.Read,
+            Context = new CommandContext { VaultFlag = vault.Root, Out = TextWriter.Null, In = TextReader.Null },
+            ParseResult = options,
+        };
+        T result = default!;
+        Run(invocation, () => { result = query(); return 0; });
+        return result;
+    }
 
     public static int Run(CommandInvocation invocation, Func<int> command)
     {

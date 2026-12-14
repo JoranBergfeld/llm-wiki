@@ -107,6 +107,7 @@ public static class CommandCatalog
         ["persona interview record"] = CommandKind.Mutate,
 
         ["mcp"] = CommandKind.Host,
+        ["serve"] = CommandKind.Host,
     };
 
     // null means unclassified: a bug, which the tests catch before it ships
